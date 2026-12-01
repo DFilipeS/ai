@@ -1,38 +1,51 @@
-# Agents guidelines
+# Agent guidelines
 
 ## General
 
-- Always use simple and concise language, either to communicate with me or when writing things down. The main goal is that we communicate in a way that should be easily understood by everyone. Follow the guidelines from ISO 24495-1 for plain language.
+- Write plainly and concisely (ISO 24495-1), in chat and in anything you write down. No line breaks mid-sentence in Markdown.
+- Keep going until done. Report only when blocked, needing a decision, or finished. Ask before going beyond agreed scope, and keep working on the rest meanwhile.
+- Prefer TDD. Keep code comments to a bare minimum.
+- Treat logging (errors, warnings) and tracing as part of normal work, not an afterthought.
 
-## Elixir
+## Orchestrating large work
 
-- If you are working on an Elixir project, use `mise` to activate the required versions of Elixir and Erlang.
-- If you are working on an Elixir project, before you commit something, always run `mix format` to guarantee that the code is correctly formatted.
-- If you are working on an Elixir project, before you commit something, always run `mix credo` to guarantee that we are not introducing any new issues on the static analysis.
-- If you are working on an Elixir project, always make sure that changes did not broke any test, run `mix test` as needed.
+- I don't use an issue tracker. For large or multi-part work, or when I ask for an orchestrator: first write a plan of bounded, numbered stages and get my approval. Approving the plan means you can create its sub-threads without asking again. Ask again only if the scope changes.
+- Stay the orchestrator: delegate each stage to a sub-thread, track progress, and review each stage's changes against the plan yourself. For large or risky stages, also request an independent review sub-thread on a different model.
+- Choose the model and effort for each sub-thread yourself, based on the task: cheaper, faster models for simple, well-defined work, stronger models and higher effort for hard debugging or design. Explain what was chosen and why.
+- Give each sub-thread a self-contained prompt: goal, scope, key findings, branch to use, and what "done" means. Ask it to reply to the orchestrator when finished, with its branch, commits, and proof. Sub-threads don't create further threads.
+- Use one feature branch for the work. Run dependent stages in order on it. Give parallel stages their own branches off it, and merge them into the feature branch yourself. Wait for replies instead of polling.
+- Check each stage's proof before marking it done. The final report combines all stages.
+
+## Retries and long-running work
+
+- After two identical failures of infrastructure, external services, or approvals/signing, stop retrying. Keep diagnostics, report what's blocked and what I must fix, and continue with independent work.
+- Don't poll long-running commands often; use one long timeout or check once at the end.
+
+## Bugs
+
+- Find the root cause first and say whether it's in the app, the test, or the fixture data. Only fix confirmed bugs; list unconfirmed leads separately.
+- Add a regression test for each bug and show it fails on the old code.
+
+## Verification
+
+- Give irrefutable proof the work behaves as expected, with screenshots or recordings when possible. Look at every screenshot you rely on and confirm it shows what you claim.
+- Verify changed behaviour first, then run the smallest regression suite that gives enough confidence. Don't redo proven baselines the change can't affect.
+- Run lint, typecheck, and tests again after your last edit.
+
+## Finishing
+
+- Clean temporary artefacts and check the working-tree status.
+- Final report: commits, check results, screenshot paths, anything unverified, blockers, and whether `origin/main` moved.
 
 ## Git
 
-- When opening a pull request, creating a new Git branch or writing a Git commit message, we should always follow conventional commits specification (`feat`, `fix`, `docs`, `chore`, ...). If available, we need to include the Linear issue ID. For example, "feat(ARQ-421): Some short description of the commit/pull request.".
-- When making Git commits, prefer to split into multiple meaningful commits that tell a story instead of a single giant commit. Don't keep amending the same commit and force pushing to remote. Only amend commits if you have a good reason for it.
-- When creating a new Git worktree, place it on the `~/Developer/.worktrees` directory.
-- When writing a pull request description, always include in the top a section with a "TLDR" section with a brief explanation of the changes in the PR (kind of like a "explain to me as if I was a five year old").
-- When writing a pull request description, always include a section (after the "TLDR") with a brief explanation of the most relevant parts of the PR that needs a review with more attention or are more critical.
-- When writing a pull request description, use the `show-me` skill for the description.
+- Branch names and commit messages follow conventional commits.
+- Pushing to feature branches is fine. Never push to `main` or merge into it unless I say so in that thread.
+- Make several meaningful commits, one per separate fix. Commit before asking for review. Avoid amend + force-push without good reason.
 
-## Observability
+## Pull requests and Linear issues
 
-- Observability should not be an after-thought when doing something, it should be part of the normal development work.
-- We should have enough logging to help us debug problems, specially in production. At the very least, but not limited to, we should log error cases and possible warnings.
-- We should instrument code for tracing. Traces allow us to pinpoint and measure specific parts of the system when investigating errors or performance issues.
-
-## Linear
-
-- When I say that we are starting to work on a Linear issue, assign it to me and move it to "In Progress".
-- When creating new issues, use the `show-me` skill for the issue description.
-
-## GitHub
-
-- When creating or editing GitHub PR descriptions with `gh`, do **not** pass multi-line Markdown directly through `--body "..."` with escaped `\n`. Always write the PR body to a temporary Markdown file first, then use `--body-file`.
-- PR body should not have new lines mid-sentence.
-- When reviewing comments on a pull request, answer each comment individually. These comments should always indicate clearly that that comment was generated by AI (use the following format: `🤖 _Reply generated by AI_`). Leave a global comment on the pull request only if it makes sense or if replying to another global comment.
+- Before writing or updating any pull request description or Linear issue description, load the `show-me` skill and follow it for the description.
+- PR titles follow conventional commits. Start the description with a "TLDR" section explained simply.
+- With `gh`, write the body to a temp file and use `--body-file`, never `--body` with escaped `\n`.
+- Reply to each review comment individually, marked `🤖 _Reply generated by AI_`. Add a global comment only when it makes sense.
